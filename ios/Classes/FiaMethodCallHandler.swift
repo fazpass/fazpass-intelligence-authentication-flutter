@@ -182,16 +182,25 @@ class FiaMethodCallHandler {
             let promoIds = arguments["promoIds"] as? [String] ?? []
             let withAccountTakeoverFunction = arguments["withAccountTakeoverFunction"] as? Bool ?? false
             let userIdentifier = arguments["userIdentifier"] as? String ?? ""
+            let biometricMessage = arguments["biometricMessage"] as? String ?? ""
             // withVpn, withSimNumbersAndOperators, withAppTamperingFunction and
             // withSuspiciousAppFunction are android only: DeviceIntelligenceIOS
             // does not implement them, so they are ignored here.
-            fia.setFeatures { $0
-                .withLocation(withLocation)
-                .withBiometricPopup(withBiometricPopup)
-                .withBiometricLevelHigh(withBiometricLevelHigh)
-                .withOtpSpammingFunction(withOtpSpammingFunction)
-                .withPromoAbuseFunction(promoIds, withPromoAbuseFunction)
-                .withAccountTakeoverFunction(userIdentifier, withAccountTakeoverFunction)
+            fia.setFeatures {
+                var configured = $0
+                    .withLocation(withLocation)
+                    .withBiometricPopup(withBiometricPopup)
+                    .withBiometricLevelHigh(withBiometricLevelHigh)
+                    .withOtpSpammingFunction(withOtpSpammingFunction)
+                    .withPromoAbuseFunction(promoIds, withPromoAbuseFunction)
+                    .withAccountTakeoverFunction(userIdentifier, withAccountTakeoverFunction)
+
+                // Leave the SDK's own default message in place when the caller didn't set one.
+                if !biometricMessage.isEmpty {
+                    configured = configured.setBiometricMessage(biometricMessage)
+                }
+
+                return configured
             }
             result(nil)
         default:

@@ -133,6 +133,7 @@ class MethodChannelFia extends FiaPlatform {
     List<String> promoIds,
     bool withAccountTakeoverFunction,
     String userIdentifier,
+    String biometricMessage,
   ) {
     return methodChannel.invokeMethod<void>('setFeatures', {
       'withVpn': withVpn,
@@ -147,6 +148,7 @@ class MethodChannelFia extends FiaPlatform {
       'promoIds': promoIds,
       'withAccountTakeoverFunction': withAccountTakeoverFunction,
       'userIdentifier': userIdentifier,
+      'biometricMessage': biometricMessage,
     });
   }
 }

@@ -36,6 +36,9 @@ class Fia {
 
   /// Setup additional pro-feature settings for requesting otp.
   ///
+  /// [biometricMessage] is the text shown in the biometric prompt. Leaving it
+  /// empty keeps the native SDK's own default message.
+  ///
   /// [withVpn], [withSimNumbersAndOperators], [withAppTamperingFunction] and
   /// [withSuspiciousAppFunction] are Android only — the native iOS SDK does not
   /// implement them, and they are ignored there.
@@ -44,6 +47,7 @@ class Fia {
     bool withLocation = false,
     bool withBiometricPopup = false,
     bool withBiometricLevelHigh = false,
+    String biometricMessage = '',
     bool withSimNumbersAndOperators = false,
     bool withOtpSpammingFunction = false,
     bool withAppTamperingFunction = false,
@@ -66,6 +70,7 @@ class Fia {
       promoIds,
       withAccountTakeoverFunction,
       userIdentifier,
+      biometricMessage,
     );
   }
 }

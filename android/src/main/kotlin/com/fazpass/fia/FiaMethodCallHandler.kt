@@ -166,17 +166,26 @@ internal class FiaMethodCallHandler: MethodCallHandler {
                 val promoIds = call.argument<List<String>>("promoIds") ?: listOf()
                 val withAccountTakeoverFunction = call.argument<Boolean>("withAccountTakeoverFunction") ?: false
                 val userIdentifier = call.argument<String>("userIdentifier") ?: ""
-                fia.setFeatures { it
-                    .withVpn(withVpn)
-                    .withLocation(withLocation)
-                    .withBiometricPopup(withBiometricPopup)
-                    .withBiometricLevelHigh(withBiometricLevelHigh)
-                    .withSimNumbersAndOperators(withSimNumbersAndOperators)
-                    .withOtpSpammingFunction(withOtpSpammingFunction)
-                    .withAppTamperingFunction(withAppTamperingFunction)
-                    .withSuspiciousAppFunction(withSuspiciousAppFunction)
-                    .withPromoAbuseFunction(promoIds = promoIds.toTypedArray(), withPromoAbuseFunction)
-                    .withAccountTakeoverFunction(userIdentifier, withAccountTakeoverFunction)
+                val biometricMessage = call.argument<String>("biometricMessage") ?: ""
+                fia.setFeatures {
+                    var configured = it
+                        .withVpn(withVpn)
+                        .withLocation(withLocation)
+                        .withBiometricPopup(withBiometricPopup)
+                        .withBiometricLevelHigh(withBiometricLevelHigh)
+                        .withSimNumbersAndOperators(withSimNumbersAndOperators)
+                        .withOtpSpammingFunction(withOtpSpammingFunction)
+                        .withAppTamperingFunction(withAppTamperingFunction)
+                        .withSuspiciousAppFunction(withSuspiciousAppFunction)
+                        .withPromoAbuseFunction(promoIds = promoIds.toTypedArray(), withPromoAbuseFunction)
+                        .withAccountTakeoverFunction(userIdentifier, withAccountTakeoverFunction)
+
+                    // Leave the SDK's own default message in place when the caller didn't set one.
+                    if (biometricMessage.isNotBlank()) {
+                        configured = configured.setBiometricMessage(biometricMessage)
+                    }
+
+                    configured
                 }
                 result.success(null)
             }

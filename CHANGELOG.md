@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+* Added `biometricMessage` to `Fia.setFeatures()`, which sets the text shown in
+  the biometric prompt on both platforms. Leaving it empty keeps the native
+  SDK's own default message.
+
 ## 1.3.0
 
 Wraps native FIA android 1.3.0 and ios 1.3.1.

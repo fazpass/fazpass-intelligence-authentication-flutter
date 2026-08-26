@@ -107,6 +107,7 @@ class MockFiaPlatform with MockPlatformInterfaceMixin implements FiaPlatform {
     List<String> promoIds,
     bool withAccountTakeoverFunction,
     String userIdentifier,
+    String biometricMessage,
   ) {
     // TODO: implement setFeatures
     throw UnimplementedError();

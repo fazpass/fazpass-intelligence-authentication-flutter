@@ -103,6 +103,7 @@ abstract class FiaPlatform extends PlatformInterface {
     List<String> promoIds,
     bool withAccountTakeoverFunction,
     String userIdentifier,
+    String biometricMessage,
   ) {
     throw UnimplementedError('setFeatures() has not been implemented.');
   }
