@@ -2,6 +2,7 @@ package com.fazpass.fia
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import com.fazpass.fia.objects.OtpAuthType
 import com.fazpass.fia.objects.OtpGatewayPromise
 import com.fazpass.fia.objects.OtpMagicRedirect
 import com.fazpass.fia.objects.OtpPromise
@@ -22,6 +23,9 @@ internal class FiaMethodCallHandler: MethodCallHandler {
     // A gateway promise has no transaction id until the user is authenticated,
     // so it gets a synthetic handle instead.
     private val gatewayPromises = hashMapOf<GatewayId, OtpGatewayPromise>()
+    private var otpRequestSequence = 0L
+    private var whatsappZeroTapTransactionId: TransactionId? = null
+    private var whatsappZeroTapListener: WhatsappZeroTapListener? = null
     var activity: Activity? = null
 
     @SuppressLint("MissingPermission")
@@ -47,29 +51,20 @@ internal class FiaMethodCallHandler: MethodCallHandler {
                 val purpose = call.argument<String>("purpose")!!
                 val phone = call.argument<String>("phone")!!
                 val additionalInfo = call.argument<Map<String, String>>("additionalInfo")
-                val callback = { it: OtpPromise ->
-                    promises[it.transactionId] = it
-                    result.success(otpPromiseToMap(it))
-                }
                 val otp = fia.otp(currentActivity)
-                when (purpose) {
-                    "login" ->
-                        if (additionalInfo == null) otp.login(phone, callback)
-                        else otp.login(phone, additionalInfo, callback)
-                    "register" ->
-                        if (additionalInfo == null) otp.register(phone, callback)
-                        else otp.register(phone, additionalInfo, callback)
-                    "transaction" ->
-                        if (additionalInfo == null) otp.transaction(phone, callback)
-                        else otp.transaction(phone, additionalInfo, callback)
-                    "forgetPassword" ->
-                        if (additionalInfo == null) otp.forgetPassword(phone, callback)
-                        else otp.forgetPassword(phone, additionalInfo, callback)
-                    else -> result.error(
-                        "UnknownPurpose",
-                        "Unknown otp purpose \"$purpose\".",
-                        null
-                    )
+                val requestOtp: (String, Map<String, String>?, (OtpPromise) -> Unit) -> Unit = when (purpose) {
+                    "login" -> otp::login
+                    "register" -> otp::register
+                    "transaction" -> otp::transaction
+                    "forgetPassword" -> otp::forgetPassword
+                    else -> {
+                        result.error("UnknownPurpose", "Unknown otp purpose \"$purpose\".", null)
+                        return
+                    }
+                }
+                val sequence = beginOtpRequest()
+                requestOtp(phone, additionalInfo) { promise ->
+                    completeOtpRequest(sequence, promise, result)
                 }
             }
             "otpManual" -> {
@@ -102,11 +97,17 @@ internal class FiaMethodCallHandler: MethodCallHandler {
                     )
                 }
             }
-            "pickOtpGateway" -> withGatewayPromise(call, result) {
+            "pickOtpGateway" -> withGatewayPromise(call, result) { gatewayPromise ->
                 val number = call.argument<Int>("number")!!
-                it.pick(number) { promise ->
-                    promises[promise.transactionId] = promise
-                    result.success(otpPromiseToMap(promise))
+                val sequence = if (!gatewayPromise.hasException && !gatewayPromise.isAuthenticated &&
+                    gatewayPromise.gateways.any { it.number == number }
+                ) {
+                    beginOtpRequest()
+                } else {
+                    null
+                }
+                gatewayPromise.pick(number) { promise ->
+                    completeOtpRequest(sequence, promise, result)
                 }
             }
             "validateOtp" -> withPromise(call, result) {
@@ -129,6 +130,29 @@ internal class FiaMethodCallHandler: MethodCallHandler {
                     { otp -> result.success(otp) }
                 )
             }
+            "getWhatsappZeroTapAppHashes" -> {
+                result.success(fia.getWhatsappZeroTapAppHashes(currentActivity))
+            }
+            "isWhatsappZeroTapSupported" -> {
+                result.success(fia.isWhatsappZeroTapSupported(currentActivity))
+            }
+            "listenToWhatsappZeroTap" -> withPromise(call, result) { promise ->
+                if (promise.transactionId != whatsappZeroTapTransactionId) {
+                    result.error(
+                        "WhatsappZeroTapUnavailable",
+                        "WhatsApp Zero Tap requires the current WhatsApp OTP transaction.",
+                        null
+                    )
+                    return@withPromise
+                }
+                cancelWhatsappZeroTapListener()
+                val listener = WhatsappZeroTapListener(result)
+                whatsappZeroTapListener = listener
+                promise.listenToWhatsappZeroTap(
+                    { err -> listener.complete { it.error(err::class.java.name, err.message, null) } },
+                    { otp -> listener.complete { it.success(otp) } }
+                )
+            }
             "launchWhatsappForMagicOtp" -> withPromise(call, result) {
                 it.launchWhatsappForMagicOtp(
                     parseMagicRedirect(call.argument<String>("magicRedirect")),
@@ -146,6 +170,10 @@ internal class FiaMethodCallHandler: MethodCallHandler {
             "forgetPromise" -> {
                 val transactionId = call.argument<String>("transactionId")!!
                 promises.remove(transactionId)
+                if (whatsappZeroTapTransactionId == transactionId) {
+                    whatsappZeroTapTransactionId = null
+                    cancelWhatsappZeroTapListener()
+                }
                 result.success(null)
             }
             "forgetGatewayPromise" -> {
@@ -190,6 +218,40 @@ internal class FiaMethodCallHandler: MethodCallHandler {
                 result.success(null)
             }
             else -> result.notImplemented()
+        }
+    }
+
+    private fun beginOtpRequest(): Long {
+        whatsappZeroTapTransactionId = null
+        cancelWhatsappZeroTapListener()
+        return ++otpRequestSequence
+    }
+
+    private fun completeOtpRequest(
+        sequence: Long?,
+        promise: OtpPromise,
+        result: MethodChannel.Result
+    ) {
+        if (sequence == otpRequestSequence && !promise.hasException && promise.authType == OtpAuthType.Whatsapp) {
+            whatsappZeroTapTransactionId = promise.transactionId
+        }
+        promises[promise.transactionId] = promise
+        result.success(otpPromiseToMap(promise))
+    }
+
+    fun cancelWhatsappZeroTapListener() {
+        val listener = whatsappZeroTapListener ?: return
+        whatsappZeroTapListener = null
+        listener.complete {
+            it.error("WhatsappZeroTapCancelled", "Stopped listening for a WhatsApp Zero Tap OTP.", null)
+        }
+    }
+
+    private class WhatsappZeroTapListener(private var result: MethodChannel.Result?) {
+        fun complete(reply: (MethodChannel.Result) -> Unit) {
+            val pendingResult = result ?: return
+            result = null
+            reply(pendingResult)
         }
     }
 

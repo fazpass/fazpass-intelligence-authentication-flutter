@@ -1,1 +1,10 @@
-enum OtpAuthType { sms, whatsapp, miscall, he, magicOtp, magicLink, voice }
+enum OtpAuthType {
+  sms,
+  whatsapp,
+  miscall,
+  he,
+  magicOtp,
+  magicLink,
+  voice,
+  general,
+}

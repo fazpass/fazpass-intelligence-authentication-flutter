@@ -61,13 +61,16 @@ switch (otpPromise.authType) {
         // on He...
         break;
     case OtpAuthType.magicOtp:
-        // on FIA...
+        // on magic otp...
         break;
     case OtpAuthType.magicLink:
-        // on FIA...
+        // on magic link...
         break;
     case OtpAuthType.voice:
-        // on FIA...
+        // on voice...
+        break;
+    case OtpAuthType.general:
+        // on general...
         break;
 };
 
@@ -127,6 +130,33 @@ It defaults to `OtpMagicRedirect.auto`, which picks WhatsApp or WhatsApp
 Business automatically. Use `OtpMagicRedirect.manual` to let the user choose
 when both are installed.
 
+### WhatsApp Zero Tap on Android
+
+Call `await fia.getWhatsappZeroTapAppHashes()` from each signed Android build
+that will use Zero Tap and send the hashes to Fazpass for registration on your
+WhatsApp authentication template. Builds distributed through Play App Signing
+use the hashes from the Play-signed app.
+
+After a successful WhatsApp OTP request, you can listen for the code and
+validate it while keeping the manual entry field available. The same flow
+works after choosing a WhatsApp gateway with `otpManual()`.
+
+```dart
+if (otpPromise.authType == OtpAuthType.whatsapp &&
+    await fia.isWhatsappZeroTapSupported()) {
+  try {
+    final code = await otpPromise.listenToWhatsappZeroTap();
+    await otpPromise.validate(code);
+  } catch (error) {
+    // Keep manual entry available if listening or validation fails.
+  }
+}
+```
+
+Check the verification status on your server after validation. Call
+`await otpPromise.clean()` when finished with the OTP flow. Cleanup or a new
+OTP request cancels a pending Zero Tap listener.
+
 ### Request otp with a user-preferred auth type
 
 `otpManual()` returns every auth type available for the phone number so the
@@ -165,6 +195,9 @@ automatic one: switch on `otpPromise.authType` and validate.
 
 | API | Android | iOS |
 |---|---|---|
+| `OtpAuthType.general` | Validate with `OtpPromise.validate()` | — |
+| `Fia.isWhatsappZeroTapSupported()` | Checks device support | Returns `false` |
+| `Fia.getWhatsappZeroTapAppHashes()` and `OtpPromise.listenToWhatsappZeroTap()` | ✅ | ❌ throws `UnsupportedOnIOS` |
 | `OtpPromise.listenToMiscall()` | ✅ | ❌ throws — the user types the otp in and you call `validate()` |
 | `setFeatures(withVpn:)` | ✅ | ❌ ignored |
 | `setFeatures(withSimNumbersAndOperators:)` | ✅ | ❌ ignored |

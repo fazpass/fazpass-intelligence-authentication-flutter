@@ -45,6 +45,7 @@ class _ValidatePageState extends State<ValidatePage> {
               OtpAuthType.voice,
               OtpAuthType.magicOtp,
               OtpAuthType.miscall,
+              OtpAuthType.general,
             ].any((type) => type == authType))
               TextField(
                 controller: _otpController,

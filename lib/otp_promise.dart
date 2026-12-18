@@ -44,6 +44,9 @@ class OtpPromise {
       case 'Voice':
         authType = OtpAuthType.voice;
         break;
+      case 'General':
+        authType = OtpAuthType.general;
+        break;
       default:
         authType = OtpAuthType.he;
         break;
@@ -65,6 +68,12 @@ class OtpPromise {
   /// manually and you validate it with [validate].
   Future<String> listenToMiscall() {
     return FiaPlatform.instance.listenToMiscall(transactionId);
+  }
+
+  /// Waits for a WhatsApp Zero Tap OTP on Android. Pass the code to [validate].
+  /// Keep manual entry available and call [clean] when you leave the flow.
+  Future<String> listenToWhatsappZeroTap() {
+    return FiaPlatform.instance.listenToWhatsappZeroTap(transactionId);
   }
 
   /// Opens WhatsApp so the user can send the prepared message, then completes.

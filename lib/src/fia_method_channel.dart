@@ -84,6 +84,30 @@ class MethodChannelFia extends FiaPlatform {
   }
 
   @override
+  Future<List<String>> getWhatsappZeroTapAppHashes() async {
+    return await methodChannel.invokeListMethod<String>(
+          'getWhatsappZeroTapAppHashes',
+        ) ??
+        const <String>[];
+  }
+
+  @override
+  Future<bool> isWhatsappZeroTapSupported() async {
+    return await methodChannel.invokeMethod<bool>(
+          'isWhatsappZeroTapSupported',
+        ) ??
+        false;
+  }
+
+  @override
+  Future<String> listenToWhatsappZeroTap(String transactionId) async {
+    return (await methodChannel.invokeMethod<String>(
+      'listenToWhatsappZeroTap',
+      {'transactionId': transactionId},
+    ))!;
+  }
+
+  @override
   Future<void> launchWhatsappForMagicOtp(
     String transactionId,
     OtpMagicRedirect magicRedirect,

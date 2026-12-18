@@ -20,7 +20,7 @@ class FiaMethodCallHandler {
     var gatewayPromises: [String:OtpGatewayPromise] = [:]
 
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-        let arguments = call.arguments as! [String : Any]
+        let arguments = call.arguments as? [String : Any] ?? [:]
 
         switch call.method {
         case "initialize":
@@ -129,6 +129,14 @@ class FiaMethodCallHandler {
             result(FlutterError(
               code: "UnsupportedOnIOS",
               message: "listenToMiscall is only available on Android.",
+              details: nil
+            ))
+        case "isWhatsappZeroTapSupported":
+            result(false)
+        case "getWhatsappZeroTapAppHashes", "listenToWhatsappZeroTap":
+            result(FlutterError(
+              code: "UnsupportedOnIOS",
+              message: "WhatsApp Zero Tap is only available on Android.",
               details: nil
             ))
         case "launchWhatsappForMagicOtp":

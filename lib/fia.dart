@@ -34,6 +34,17 @@ class Fia {
     return OtpUserSettings();
   }
 
+  /// Returns the Android app signing hashes for WhatsApp Zero Tap registration.
+  Future<List<String>> getWhatsappZeroTapAppHashes() {
+    return FiaPlatform.instance.getWhatsappZeroTapAppHashes();
+  }
+
+  /// Checks whether the device can receive WhatsApp Zero Tap OTPs.
+  /// Returns false on iOS.
+  Future<bool> isWhatsappZeroTapSupported() {
+    return FiaPlatform.instance.isWhatsappZeroTapSupported();
+  }
+
   /// Setup additional pro-feature settings for requesting otp.
   ///
   /// [biometricMessage] is the text shown in the biometric prompt. Leaving it

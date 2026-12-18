@@ -22,6 +22,7 @@ class FiaPlugin: FlutterPlugin, ActivityAware {
 
   override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
     channel.setMethodCallHandler(null)
+    methodCallHandler.cancelWhatsappZeroTapListener()
   }
 
   override fun onAttachedToActivity(binding: ActivityPluginBinding) {

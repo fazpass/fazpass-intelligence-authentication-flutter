@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+* Updated the native SDKs to Android 1.3.10 and iOS 1.3.6. These updates include
+  security patches and improved OTP service compatibility. Android fixes
+  decryption errors when OTP calls overlap. iOS reports unsuccessful server
+  results as validation failures and surfaces the server message when available.
+* Added Android support for `OtpAuthType.general`. Pass the code to
+  `OtpPromise.validate()` and add `OtpAuthType.general` to exhaustive switches.
+* Added WhatsApp Zero Tap on Android through `Fia.getWhatsappZeroTapAppHashes()`,
+  `Fia.isWhatsappZeroTapSupported()`, and `OtpPromise.listenToWhatsappZeroTap()`.
 * Added `biometricMessage` to `Fia.setFeatures()`, which sets the text shown in
   the biometric prompt on both platforms. Leaving it empty keeps the native
   SDK's own default message.

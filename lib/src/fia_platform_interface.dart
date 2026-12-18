@@ -64,6 +64,24 @@ abstract class FiaPlatform extends PlatformInterface {
     throw UnimplementedError('listenToMiscall() has not been implemented.');
   }
 
+  Future<List<String>> getWhatsappZeroTapAppHashes() {
+    throw UnimplementedError(
+      'getWhatsappZeroTapAppHashes() has not been implemented.',
+    );
+  }
+
+  Future<bool> isWhatsappZeroTapSupported() {
+    throw UnimplementedError(
+      'isWhatsappZeroTapSupported() has not been implemented.',
+    );
+  }
+
+  Future<String> listenToWhatsappZeroTap(String transactionId) {
+    throw UnimplementedError(
+      'listenToWhatsappZeroTap() has not been implemented.',
+    );
+  }
+
   Future<void> launchWhatsappForMagicOtp(
     String transactionId,
     OtpMagicRedirect magicRedirect,

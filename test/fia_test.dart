@@ -32,6 +32,21 @@ class MockFiaPlatform with MockPlatformInterfaceMixin implements FiaPlatform {
   }
 
   @override
+  Future<List<String>> getWhatsappZeroTapAppHashes() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<bool> isWhatsappZeroTapSupported() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<String> listenToWhatsappZeroTap(String transactionId) {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<Map> otp(
     String purpose,
     String phone,
