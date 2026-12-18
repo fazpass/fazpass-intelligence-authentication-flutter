@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+* Migrated the Android plugin to built-in Kotlin. The plugin now requires
+  Flutter 3.44 or later and Dart 3.12 or later.
 * Updated the native SDKs to Android 1.3.10 and iOS 1.3.6. These updates include
   security patches and improved OTP service compatibility. Android fixes
   decryption errors when OTP calls overlap. iOS reports unsuccessful server
