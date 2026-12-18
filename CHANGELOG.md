@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.3.1
+
+Wraps native FIA android 1.3.10 and ios 1.3.6.
 
 * Migrated the Android plugin to built-in Kotlin. The plugin now requires
   Flutter 3.44 or later and Dart 3.12 or later.
-* Updated the native SDKs to Android 1.3.10 and iOS 1.3.6. These updates include
-  security patches and improved OTP service compatibility. Android fixes
+* Updated security patches and improved OTP service compatibility. Android fixes
   decryption errors when OTP calls overlap. iOS reports unsuccessful server
   results as validation failures and surfaces the server message when available.
 * Added Android support for `OtpAuthType.general`. Pass the code to
